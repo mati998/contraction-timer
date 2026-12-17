@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מעקב צירים</title>
+<meta name="claude:search" content="מעקב צירים: אפליקציה פשוטה וידידותית למדידת צירי לידה. לוחצים על העיגול הגדול כשציר מתחיל ושוב כשהוא נגמר; בזמן הציר מופיע מדריך נשימה, והאפליקציה מחשבת משך, מרווח וממוצעים לשעה האחרונה ומסמנת כשמגיעים לכלל 5-1-1. Contraction timer, labor tracker, contraction counter in Hebrew.">
+<meta name="theme-color" content="#d81b60">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="צירים">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4f1,#170f16);
+--card:light-dark(#ffffff,#24171f);
+--ink:light-dark(#2a1420,#fbe9ee);
+--soft:light-dark(#7d5a66,#c9a7b2);
+--line:light-dark(#f1d9de,#3a2530);
+--main:light-dark(#d81b60,#ff4f8b);
+--main2:light-dark(#fde0e8,#3d1626);
+--calm:light-dark(#0f7b74,#2bb5a8);
+--calm2:light-dark(#dff4f1,#10302d);
+--warn:light-dark(#b3541e,#ffab6b);
+--warn2:light-dark(#fff0e3,#3a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+#hello{margin:6px 0 0;color:var(--soft);font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--calm);outline-offset:3px}
+.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px;font-weight:500}
+.ghost:hover{border-color:var(--soft)}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;background:var(--main);color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
+
+/* welcome / install cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:16px}
+.card h2{font-size:19px;margin:0 0 8px}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--main2);color:var(--main);font-style:normal;font-weight:800;display:grid;place-items:center}
+.card .row2{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+#install p{margin:0;color:var(--soft);font-size:15px}
+
+/* big button */
+.stage{display:grid;place-items:center;padding:26px 0 8px}
+#big{position:relative;width:min(80vw,340px);aspect-ratio:1;border-radius:50%;background:var(--calm);color:#fff;display:grid;place-items:center;text-align:center;box-shadow:0 18px 50px -18px var(--calm);transition:background .35s,box-shadow .35s,transform .12s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#big:active{transform:scale(.97)}
+#big.on{background:var(--main);box-shadow:0 18px 60px -14px var(--main)}
+#breath{position:absolute;inset:14%;border-radius:50%;background:rgba(255,255,255,.14);transform:scale(.7);opacity:0;transition:opacity .4s}
+#big.on #breath{opacity:1;animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%{transform:scale(.7)}40%{transform:scale(1.12)}100%{transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){#big.on #breath{animation:none}#big{transition:none}}
+#ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#ring circle{fill:none;stroke-width:5}
+#ring .bgc{stroke:rgba(255,255,255,.22)}
+#ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.bigin{position:relative;display:grid;gap:6px;padding:20px}
+.bigl{font-size:22px;font-weight:700}
+#bigt{font-size:clamp(54px,17vw,80px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;direction:ltr}
+.bigs{font-size:16px;opacity:.92;min-height:25px}
+#since{margin-top:16px;color:var(--soft);font-size:16px;text-align:center;min-height:25px}
+#since b{color:var(--ink);font-variant-numeric:tabular-nums}
+#undoTap{display:block;margin:6px auto 0;min-height:44px;color:var(--soft);font-size:15px;text-decoration:underline;visibility:hidden}
+#undoTap.show{visibility:visible}
+
+/* status */
+#status{border-radius:20px;padding:16px 18px;margin:14px 0 16px;background:var(--calm2);border:1.5px solid transparent}
+#status h2{font-size:19px;margin:0 0 2px}
+#status p{margin:0;font-size:16px;color:var(--soft)}
+#status.go{background:var(--main2);border-color:var(--main)}
+#status.go h2{color:var(--main)}
+#status.mid{background:var(--warn2)}
+#status.mid h2{color:var(--warn)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st{background:var(--card);border-radius:18px;padding:14px 10px;text-align:center;border:1px solid var(--line)}
+.st b{display:block;font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
+.st span{font-size:14px;color:var(--soft)}
+.cap{font-size:14px;color:var(--soft);margin:8px 2px 0}
+
+/* list */
+.lh{display:flex;align-items:center;justify-content:space-between;margin:28px 0 10px;gap:8px;flex-wrap:wrap}
+.lh h2{font-size:22px;margin:0}
+.lh div{display:flex;gap:8px}
+#list{background:var(--card);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row:first-child{border-top:0}
+.row.head{font-size:14px;color:var(--soft);padding-block:10px}
+.row .n{color:var(--soft);font-size:14px}
+.row .d{font-weight:700}
+.row .d.live{color:var(--main)}
+.row .del{width:44px;height:44px;border-radius:50%;color:var(--soft);font-size:22px;line-height:1}
+.row .del:hover{background:var(--main2);color:var(--main)}
+.bar{height:6px;border-radius:3px;background:var(--main);margin-top:4px;max-width:100%}
+.empty{padding:28px 16px;text-align:center;color:var(--soft)}
+
+.note{margin-top:26px;font-size:15px;color:var(--soft);line-height:1.65;border-top:1px solid var(--line);padding-top:16px}
+.note b{color:var(--ink)}
+
+/* toast + dialog */
+#toast{position:fixed;inset-inline:16px;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:15px;z-index:5}
+#toast.show{display:flex}
+#toast button{min-height:44px;padding:0 14px;color:var(--bg);font-weight:700;text-decoration:underline}
+.dlg{position:fixed;inset:0;background:rgba(20,8,14,.55);display:none;place-items:center;padding:16px;z-index:6}
+.dlg.show{display:grid}
+.dlg>div{background:var(--card);border-radius:22px;padding:22px;max-width:380px;width:100%}
+.dlg h3{margin:0 0 6px;font-size:20px}
+.dlg p{margin:0 0 18px;color:var(--soft)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>מעקב צירים</h1>
+    <p id="hello">לחיצה כשהציר מתחיל, ולחיצה כשהוא נגמר. זהו.</p>
+  </div>
+</header>
+
+<section class="card" id="welcome" hidden>
+  <h2>ברוכים הבאים. ככה זה עובד:</h2>
+  <ol class="steps">
+    <li><i>1</i><span>ציר מתחיל? לוחצים על העיגול הירוק.</span></li>
+    <li><i>2</i><span>בזמן הציר נושמים יחד עם העיגול. כשהציר נגמר לוחצים שוב.</span></li>
+    <li><i>3</i><span>האפליקציה מחשבת הכול ואומרת מתי כדאי לפנות לחדר לידה.</span></li>
+  </ol>
+  <div class="row2"><button class="pill" id="gotit">הבנתי, מתחילים</button></div>
+</section>
+
+<section class="card" id="install" hidden>
+  <h2>התקנה בטלפון</h2>
+  <p id="instTxt">אפשר להתקין את האפליקציה כדי שתיפתח מהמסך הראשי ותעבוד גם בלי אינטרנט.</p>
+  <div class="row2"><button class="pill" id="instBtn" hidden>התקנה</button><button class="ghost" id="instNo">לא עכשיו</button></div>
+</section>
+
+<section class="stage">
+  <button id="big">
+    <span id="breath" aria-hidden="true"></span>
+    <svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="47"/><circle class="fg" id="fg" cx="50" cy="50" r="47"/></svg>
+    <span class="bigin">
+      <span class="bigl" id="bigl">התחיל ציר</span>
+      <span id="bigt">00:00</span>
+      <span class="bigs" id="bigs">לחצו כאן</span>
+    </span>
+  </button>
+  <div id="since"></div>
+  <button id="undoTap">לחצתי בטעות – ביטול</button>
+</section>
+
+<section id="status"><h2 id="sh">מתחילים למדוד</h2><p id="sp">אחרי 3 צירים יופיעו כאן ממוצעים והמלצה.</p></section>
+
+<section>
+  <div class="stats">
+    <div class="st"><b id="s1">–</b><span>צירים בשעה</span></div>
+    <div class="st"><b id="s2">–</b><span>כמה זמן נמשך</span></div>
+    <div class="st"><b id="s3">–</b><span>כל כמה זמן</span></div>
+  </div>
+  <p class="cap">ממוצעים לשעה האחרונה. "כל כמה זמן" נמדד מתחילת ציר לתחילת הציר הבא.</p>
+</section>
+
+<section>
+  <div class="lh">
+    <h2>כל הצירים</h2>
+    <div><button class="ghost" id="copy">העתקה לשליחה</button><button class="ghost" id="reset">התחלה מחדש</button></div>
+  </div>
+  <div id="list"></div>
+</section>
+
+<p class="note"><b>כלל 5-1-1:</b> צירים כל 5 דקות או פחות, שכל אחד נמשך כדקה, לאורך שעה – זה בדרך כלל הזמן לפנות לחדר לידה (בלידה ראשונה). בלידה חוזרת מומלץ לצאת מוקדם יותר.<br>
+<b>פנו מיד</b> במקרה של ירידת מים, דימום, ירידה בתנועות העובר או כאב חזק ומתמשך. מד״א: <b>101</b>.<br>
+הכלי לעזרה בלבד ואינו מחליף הנחיה של מיילדת או רופא/ה. הנתונים נשמרים רק במכשיר הזה. המסך נשאר דלוק בזמן המדידה.</p>
+</main>
+
+<div id="toast" role="status"><span id="tt"></span><button id="undo">ביטול</button></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh"><div>
+  <h3 id="dh">להתחיל מחדש?</h3>
+  <p>כל הצירים שנמדדו יימחקו. אפשר יהיה לבטל מיד אחר כך.</p>
+  <div class="btns"><button class="pill" id="yes">כן, למחוק</button><button class="ghost" id="no">חזרה</button></div>
+</div></div>
+
+<script>
+{
+const KEY='contractions-v1',UI='contractions-ui';
+const $=id=>document.getElementById(id);
+let S={list:[],cur:null};   // list: [{s,e}] ms timestamps, cur: start ms or null
+let undoData=null,toastT=0,lastTap=null,lastTapT=0,lock=null;
+
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.list))return d}catch(e){}return null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ui=()=>{try{return JSON.parse(localStorage.getItem(UI))||{}}catch(e){return{}}};
+const setUi=o=>{try{localStorage.setItem(UI,JSON.stringify({...ui(),...o}))}catch(e){}};
+
+const pad=n=>String(n).padStart(2,'0');
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return pad(Math.floor(t/60))+':'+pad(t%60)};
+const human=ms=>{const t=Math.round(ms/1000);if(t<60)return t+' שניות';const m=Math.floor(t/60),s=t%60;return s?m+':'+pad(s)+' דק׳':m===1?'דקה':m+' דקות'};
+const clock=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const short=ms=>{const t=Math.round(ms/1000);return t<60?t+'s':Math.floor(t/60)+':'+pad(t%60)};
+
+const RESTS=['מנוחה בין הצירים. כוס מים תעשה טוב.','כל ציר מקרב אתכם למפגש.','אפשר לנוח. אנחנו סופרים בשבילך.','נשימה רגילה, כתפיים רפויות.','הכול נרשם. אפשר להירגע עד הציר הבא.'];
+const C=2*Math.PI*47;$('fg').style.strokeDasharray=C;
+
+async function keepAwake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(S.cur||S.list.length))keepAwake()});
+
+function tap(){
+  const now=Date.now();
+  lastTap=JSON.stringify(S);lastTapT=now;
+  if(S.cur){S.list.push({s:S.cur,e:now});S.cur=null}
+  else S.cur=now;
+  save();render();keepAwake();
+  if(!ui().seen){setUi({seen:1});$('welcome').hidden=true}
+  try{navigator.vibrate&&navigator.vibrate(S.cur?[30]:[30,60,30])}catch(e){}
+}
+
+function stats(now){
+  const done=S.list.filter(c=>c.s>=now-3600e3);
+  const all=[...S.list.map(c=>c.s),...(S.cur?[S.cur]:[])].sort((a,b)=>a-b);
+  const recent=all.filter(s=>s>=now-3600e3);
+  const iv=[];for(let i=1;i<all.length;i++)if(all[i]>=now-3600e3)iv.push(all[i]-all[i-1]);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  return{count:recent.length,dur:avg(done.map(c=>c.e-c.s)),iv:avg(iv),first:all[0]};
+}
+
+function render(){
+  const now=Date.now(),on=!!S.cur;
+  $('big').classList.toggle('on',on);
+  $('bigl').textContent=on?'ציר עכשיו':'התחיל ציר';
+  $('big').setAttribute('aria-label',on?'הציר נגמר – לחצו לסיום':'התחיל ציר – לחצו להתחלה');
+  if(!on)$('bigs').textContent=S.list.length?'לחצו כשהציר הבא מתחיל':'לחצו כאן';
+  tick();
+
+  const st=stats(now);
+  $('s1').textContent=st.count||'–';
+  $('s2').textContent=st.dur?short(st.dur):'–';
+  $('s3').textContent=st.iv?short(st.iv):'–';
+
+  const box=$('status');box.className='';
+  let h,p;
+  const n=S.list.length+(on?1:0);
+  const det=(st.iv?'בערך כל '+human(st.iv):'')+(st.dur?', כל ציר '+human(st.dur):'');
+  if(n<3){h=n?'יופי, ממשיכים':'מתחילים למדוד';p=n?'עוד '+(3-n)+' '+(3-n===1?'ציר':'צירים')+' ונוכל להראות ממוצעים והמלצה.':'כשמרגישים ציר – לוחצים על העיגול.'}
+  else if(st.iv&&st.dur&&st.iv<=5.5*60e3&&st.dur>=50e3&&now-st.first>=55*60e3&&st.count>=8){
+    box.className='go';h='זה הזמן להתקשר לחדר הלידה';p='הצירים סדירים כבר שעה: '+det+'. כדאי להתקשר למיילדת או לחדר הלידה ולהתכונן ליציאה.'}
+  else if(st.iv&&st.iv<=7*60e3){box.className='mid';h='הצירים מתקרבים';p=det+'. כדאי להכין את התיק ולהמשיך למדוד.'}
+  else{h='עדיין יש זמן';p=(st.iv?det+'. ':'')+'אפשר לנוח, לשתות ולהמשיך למדוד.'}
+  $('sh').textContent=h;$('sp').textContent=p;
+
+  renderList(now);
+}
+
+function renderList(now){
+  const L=S.list.map((c,i)=>({...c,i}));
+  if(S.cur)L.push({s:S.cur,e:null,i:-1});
+  if(!L.length){$('list').innerHTML='<div class="empty">עוד לא נמדדו צירים.<br>כשציר מתחיל – לוחצים על העיגול.</div>';return}
+  const rows=L.map((c,k)=>{
+    const d=(c.e||now)-c.s,iv=k?c.s-L[k-1].s:null;
+    return `<div class="row"><span class="n">${k+1}</span><span>${clock(c.s)}</span>
+      <span><span class="d${c.e?'':' live'}" ${c.e?'':'id="liveD"'}>${mmss(d)}</span><div class="bar" style="width:${Math.min(100,d/900)}%"></div></span>
+      <span>${iv==null?'–':mmss(iv)}</span>
+      ${c.e?`<button class="del" data-i="${c.i}" aria-label="מחיקת ציר ${k+1}">×</button>`:'<span></span>'}</div>`}).reverse().join('');
+  $('list').innerHTML='<div class="row head"><span>#</span><span>שעה</span><span>משך</span><span>מרווח</span><span></span></div>'+rows;
+}
+
+function tick(){
+  const now=Date.now();
+  $('undoTap').classList.toggle('show',!!lastTap&&now-lastTapT<10000);
+  if(S.cur){
+    const d=now-S.cur;
+    $('bigt').textContent=mmss(d);
+    $('bigs').textContent=(d%10000)<4000?'שאיפה עמוקה…':'נשיפה ארוכה…';
+    $('fg').style.strokeDashoffset=C*(1-Math.min(1,d/60e3));
+    const ld=$('liveD');if(ld){ld.textContent=mmss(d);ld.nextElementSibling.style.width=Math.min(100,d/900)+'%'}
+    $('since').textContent='כשהציר נגמר – לוחצים שוב';
+  }else{
+    $('bigt').textContent='00:00';
+    $('fg').style.strokeDashoffset=C;
+    const last=S.list[S.list.length-1];
+    $('since').innerHTML=last?'הציר האחרון נגמר לפני <b>'+mmss(now-last.e)+'</b>':'';
+  }
+}
+
+function toast(msg,data){
+  undoData=data;$('tt').textContent=msg;$('undo').hidden=!data;$('toast').classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('show');undoData=null},6000);
+}
+
+$('big').addEventListener('click',tap);
+$('undoTap').addEventListener('click',()=>{if(!lastTap)return;S=JSON.parse(lastTap);lastTap=null;save();render()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('dlg').classList.contains('show')&&e.target===document.body){e.preventDefault();tap()}});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  const snap=JSON.stringify(S);S.list.splice(+b.dataset.i,1);save();render();toast('הציר נמחק',snap);
+});
+$('undo').addEventListener('click',()=>{if(!undoData)return;S=JSON.parse(undoData);undoData=null;save();render();$('toast').classList.remove('show')});
+$('reset').addEventListener('click',()=>{if(S.list.length||S.cur){$('dlg').classList.add('show');$('no').focus()}});
+$('no').addEventListener('click',()=>$('dlg').classList.remove('show'));
+$('yes').addEventListener('click',()=>{const snap=JSON.stringify(S);S={list:[],cur:null};lastTap=null;save();render();$('dlg').classList.remove('show');toast('התחלנו מחדש',snap)});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').classList.remove('show')});
+$('gotit').addEventListener('click',()=>{setUi({seen:1});$('welcome').hidden=true});
+$('copy').addEventListener('click',async()=>{
+  const now=Date.now(),st=stats(now);
+  const lines=S.list.map((c,k)=>`${k+1}. ${clock(c.s)} | משך ${mmss(c.e-c.s)} | מרווח ${k?mmss(c.s-S.list[k-1].s):'–'}`);
+  const sum=st.iv?`\nבשעה האחרונה: ${st.count} צירים, בערך כל ${human(st.iv)}${st.dur?', כל ציר '+human(st.dur):''}`:'';
+  const txt='מעקב צירים'+sum+'\n\n'+(lines.join('\n')||'אין צירים');
+  try{await navigator.clipboard.writeText(txt);toast('הועתק – אפשר להדביק בוואטסאפ',null)}catch(e){toast('ההעתקה לא התאפשרה',null)}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#list',S.list.map((c,k)=>({'#':k+1,'שעה':clock(c.s),'משך':mmss(c.e-c.s),'מרווח':k?mmss(c.s-S.list[k-1].s):'–'}))));
+
+/* install as an app */
+let deferred=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!ui().noInstall&&!standalone){$('install').hidden=false;$('instBtn').hidden=false}});
+$('instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true});
+$('instNo').addEventListener('click',()=>{setUi({noInstall:1});$('install').hidden=true});
+addEventListener('appinstalled',()=>{$('install').hidden=true});
+
+function start(d){
+  const ls=load();
+  if(ls)S=ls;else if(d&&Array.isArray(d.list))S={list:d.list,cur:d.cur||null};
+  if(!ui().seen&&!S.list.length&&!S.cur)$('welcome').hidden=false;
+  if(ios&&!standalone&&!ui().noInstall&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent')){
+    $('instTxt').textContent='באייפון: לוחצים על כפתור השיתוף בספארי ואז על "הוספה למסך הבית".';$('install').hidden=false}
+  render();
+  setInterval(tick,250);
+  setInterval(()=>{if(!$('dlg').classList.contains('show'))render()},15000);
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
